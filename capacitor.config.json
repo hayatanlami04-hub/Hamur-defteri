@@ -1,0 +1,6 @@
+{
+  "appId": "com.boran.hamurdefteri",
+  "appName": "Hamur Defteri",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
