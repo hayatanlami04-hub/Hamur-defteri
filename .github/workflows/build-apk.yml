@@ -27,6 +27,15 @@ jobs:
       - name: Bağımlılıkları yükle
         run: npm install
 
+      - name: HTML dosyasini www klasorune kopyala
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "İndex.html" ]; then
+            cp İndex.html www/index.html
+          fi
+
       - name: Android projesini oluştur ve senkronize et
         run: |
           if [ ! -d "android" ]; then
