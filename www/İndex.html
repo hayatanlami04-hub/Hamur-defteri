@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamur Defteri</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f6f4f0; color: #222; }
+    h1 { font-size: 1.4rem; margin: 0 0 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    label { display: block; font-size: .85rem; margin-top: 8px; font-weight: 600; }
+    input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; }
+    button { background: #b45309; color: #fff; border: none; font-weight: 600; margin-top: 12px; }
+    button.secondary { background: #4b5563; }
+    .row { display: flex; gap: 8px; }
+    .recipe { border-top: 1px solid #eee; padding-top: 10px; margin-top: 10px; }
+    .meta { font-size: .9rem; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Hamur Defteri</h1>
+  <div class="card">
+    <label>Tarif Adı (ör. Pastane Poğaçası, Balon Pişi)</label>
+    <input id="name" placeholder="Tarif adı" />
+    <label>Un (g)</label>
+    <input id="flour" type="number" step="0.1" placeholder="Örn: 500" />
+    <label>Sıvı (ml)</label>
+    <input id="liquid" type="number" step="0.1" placeholder="Örn: 250" />
+    <label>Maya (g)</label>
+    <input id="yeast" type="number" step="0.1" placeholder="Örn: 15" />
+    <label>Notlar</label>
+    <textarea id="notes" rows="3" placeholder="Yağ sıcaklığı, mayalanma süresi..."></textarea>
+    <button onclick="saveRecipe()">Tarifi Kaydet</button>
+    <div class="row">
+      <button class="secondary" onclick="exportJson()">Yedek İndir (JSON)</button>
+      <button class="secondary" onclick="document.getElementById('importFile').click()">Yedek Yükle</button>
+      <input id="importFile" type="file" accept=".json" style="display:none" onchange="importJson(event)" />
+    </div>
+  </div>
+  <div class="card">
+    <strong>Kayıtlı Tarifler</strong>
+    <div id="list"></div>
+  </div>
+  <script>
+    const KEY = 'hamur_defteri_v1';
+    function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } }
+    function saveAll(items) { localStorage.setItem(KEY, JSON.stringify(items)); render(); }
+    function saveRecipe() {
+      const name = document.getElementById('name').value.trim();
+      if (!name) return;
+      const items = load();
+      items.unshift({
+        id: Date.now(),
+        name,
+        flour: document.getElementById('flour').value || 0,
+        liquid: document.getElementById('liquid').value || 0,
+        yeast: document.getElementById('yeast').value || 0,
+        notes: document.getElementById('notes').value.trim()
+      });
+      saveAll(items);
+      ['name','flour','liquid','yeast','notes'].forEach(id => document.getElementById(id).value = '');
+    }
+    function removeRecipe(id) { saveAll(load().filter(x => x.id !== id)); }
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hamur-defteri-yedek.json';
+      a.click();
+    }
+    function importJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { try { const data = JSON.parse(r.result); if (Array.isArray(data)) saveAll(data); } catch {} };
+      r.readAsText(file);
+    }
+    function render() {
+      const list = document.getElementById('list');
+      const items = load();
+      list.innerHTML = items.length ? items.map(x => `
+        <div class="recipe">
+          <div><strong>${x.name}</strong></div>
+          <div class="meta">Un: ${x.flour} g | Sıvı: ${x.liquid} ml | Maya: ${x.yeast} g</div>
+          ${x.notes ? `<div class="meta">${x.notes}</div>` : ''}
+          <button class="secondary" onclick="removeRecipe(${x.id})">Sil</button>
+        </div>
+      `).join('') : '<p class="meta">Henüz kayıtlı tarif yok.</p>';
+    }
+    render();
+  </script>
+</body>
+</html>
