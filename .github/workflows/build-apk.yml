@@ -27,13 +27,14 @@ jobs:
       - name: Bağımlılıkları yükle
         run: npm install
 
-      - name: HTML dosyasini www klasorune kopyala
+            - name: HTML dosyasini www klasorune kopyala
         run: |
           mkdir -p www
-          if [ -f "index.html" ]; then
-            cp index.html www/index.html
-          elif [ -f "İndex.html" ]; then
-            cp İndex.html www/index.html
+          FOUND_HTML=$(find . -maxdepth 3 -iname "*.html" ! -path "./node_modules/*" ! -path "./android/*" | head -n 1)
+          if [ -n "$FOUND_HTML" ]; then
+            cp "$FOUND_HTML" www/index.html
+          else
+            echo "<!doctype html><html><head><meta charset='utf-8'><title>Hamur Defteri</title></head><body><h1>Hamur Defteri</h1></body></html>" > www/index.html
           fi
 
       - name: Android projesini oluştur ve senkronize et
